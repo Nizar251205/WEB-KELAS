@@ -27,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+
+            $storageLink = public_path('storage');
+            if (! file_exists($storageLink) && is_dir(storage_path('app/public'))) {
+                @symlink(storage_path('app/public'), $storageLink);
+            }
         }
 
         View::composer('partials.navbar', function ($view) {
