@@ -16,7 +16,15 @@ class LoginController extends Controller
 
     public function login(LoginRequest $request)
     {
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        try {
+            $authenticated = Auth::attempt($request->only('email', 'password'));
+        } catch (\RuntimeException) {
+            throw ValidationException::withMessages([
+                'email' => 'Akun ini memiliki format password yang tidak valid. Hubungi admin untuk reset.',
+            ]);
+        }
+
+        if (!$authenticated) {
             throw ValidationException::withMessages([
                 'email' => 'Email atau password salah.',
             ]);
